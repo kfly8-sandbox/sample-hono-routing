@@ -1,12 +1,14 @@
-import { Hono } from 'hono'
-import { renderer } from './renderer'
+import { createApp } from './builder'
 
-const app = new Hono()
+const app = createApp()
 
-app.use(renderer)
+const modules = import.meta.glob(['./routes/**/*.ts', './routes/**/*.tsx'], { eager: true })
 
-app.get('/', (c) => {
-  return c.render(<h1>Hello!</h1>)
-})
+for (const path in modules) {
+  const module = modules[path] as any
+  if (module.default) {
+    app.route('/', module.default)
+  }
+}
 
 export default app
